@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<section class="welcome"><div><span class="pill">STUDENT ATTENDANCE PROFILE</span><h1>{{student.full_name}}</h1><p>รหัสนักเรียน {{student.student_code}} · สรุปประวัติการเข้าร่วมทั้งหมด</p></div><div class="big-heart">♥</div></section>
+<section class="stats">
+<div class="stat"><small>มาเข้าร่วม</small><strong>{{present}}</strong><span>ครั้ง</span></div>
+<div class="stat"><small>ขาด</small><strong>{{absent}}</strong><span>ครั้ง</span></div>
+<div class="stat"><small>ลา</small><strong>{{leave}}</strong><span>ครั้ง</span></div>
+<div class="stat"><small>บันทึกทั้งหมด</small><strong>{{total}}</strong><span>ครั้ง</span></div>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>เปอร์เซ็นต์การเข้าร่วม</h2><p>คำนวณจากจำนวนวันที่มีการบันทึกสถานะ</p></div><strong class="percent">{{percent}}%</strong></div><div class="progress"><span style="width:{{percent}}%"></span></div></section>
+<section class="panel"><div class="panel-head"><div><h2>ประวัติรายบุคคล</h2><p>แสดงรายการย้อนหลังทั้งหมดของนักเรียนคนนี้</p></div><a class="text-link" href="/history">← กลับหน้าประวัติ</a></div><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>สถานะ</th><th>เวลา</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{r.attend_date}}</td><td>{% if r.status == 'มา' or r.status == 'มาสาย' %}<span class="status present">{{r.status}}</span>{% elif r.status == 'ขาด' %}<span class="status absent">ขาด</span>{% elif r.status == 'ลา' %}<span class="status leave">ลา</span>{% else %}<span class="status pending">{{r.status}}</span>{% endif %}</td><td>{{r.checked_at}}</td></tr>{% else %}<tr><td colspan="3" class="empty">ยังไม่มีประวัติการเช็กชื่อ</td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

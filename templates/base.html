@@ -1,0 +1,6 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบเช็กชื่อเข้าสีชมพู</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div class="brand"><div class="logo">♥</div><div><b>ระบบเช็กชื่อเข้าสี</b><small>ทีมสีชมพู · STAFF</small></div></div>
+<nav><a href="/">เช็กชื่อ</a><a href="/students">รายชื่อนักเรียน</a><a href="/history">ประวัติ</a></nav></header>
+<main>{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{category}}">{{message}}</div>{% endfor %}{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
+<footer>ระบบเช็กชื่อกิจกรรมกีฬาสี · สีชมพู</footer></body></html>
