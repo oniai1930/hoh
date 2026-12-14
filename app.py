@@ -70,12 +70,11 @@ def index():
         counts = {r["status"]: r["n"] for r in con.execute(
             "SELECT status, COUNT(*) n FROM attendance WHERE attend_date=? GROUP BY status", (today,)
         ).fetchall()}
-    present = counts.get("มา", 0) + counts.get("มาสาย", 0)
-    absent = counts.get("ขาด", 0)
-    leave = counts.get("ลา", 0)
-    pending = max(total - present - absent - leave, 0)
+    present = counts.get("มา", 0)
+    late = counts.get("มาสาย", 0)
+    absent = max(total - present - late, 0)
     return render_template("index.html", students=students, q=q, total=total,
-                           present=present, absent=absent, leave=leave, pending=pending,
+                           present=present, late=late, absent=absent,
                            today=date.today().strftime("%d/%m/%Y"))
 
 @app.route("/students", methods=["GET", "POST"])
@@ -115,36 +114,12 @@ def delete_student(student_id):
 def history():
     with db() as con:
         rows = con.execute("""
-            SELECT s.id AS student_id, s.student_code, s.full_name, a.attend_date, a.status, a.checked_at
+            SELECT s.student_code, s.full_name, a.attend_date, a.status, a.checked_at
             FROM attendance a JOIN students s ON s.id=a.student_id
             ORDER BY a.attend_date DESC, a.checked_at DESC
             LIMIT 500
         """).fetchall()
     return render_template("history.html", rows=rows)
-
-@app.route("/student/<int:student_id>")
-def student_detail(student_id):
-    with db() as con:
-        student = con.execute("SELECT * FROM students WHERE id=?", (student_id,)).fetchone()
-        if not student:
-            flash("ไม่พบข้อมูลนักเรียน", "error")
-            return redirect(url_for("history"))
-        summary = {r["status"]: r["n"] for r in con.execute(
-            "SELECT status, COUNT(*) n FROM attendance WHERE student_id=? GROUP BY status",
-            (student_id,)
-        ).fetchall()}
-        rows = con.execute("""
-            SELECT attend_date, status, checked_at FROM attendance
-            WHERE student_id=? ORDER BY attend_date DESC, checked_at DESC
-        """, (student_id,)).fetchall()
-    present = summary.get("มา", 0) + summary.get("มาสาย", 0)
-    absent = summary.get("ขาด", 0)
-    leave = summary.get("ลา", 0)
-    total = sum(summary.values())
-    percent = round((present / total) * 100) if total else 0
-    return render_template("student_detail.html", student=student, rows=rows,
-                           present=present, absent=absent, leave=leave,
-                           total=total, percent=percent)
 
 @app.route("/export.csv")
 def export_csv():

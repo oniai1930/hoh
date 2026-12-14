@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: hoh-pink-attendance
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: STAFF_PIN
+        sync: false
+      - key: DATABASE_PATH
+        value: /var/data/attendance.db
+    disk:
+      name: hoh-attendance-data
+      mountPath: /var/data
+      sizeGB: 1
